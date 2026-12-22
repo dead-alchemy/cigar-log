@@ -38,22 +38,13 @@ To build the single binary without Docker:
 | Endpoint | What it does | Status |
 | --- | --- | --- |
 | `POST /api/cigars` | Add a cigar | Done |
-| `GET /api/cigars` | List cigars with average rating and last date smoked | To do (1) |
-| `GET /api/cigars/{id}` | One cigar with all of its smokes | To do (2) |
-| `POST /api/smokes` | Log a smoke | To do (3) |
-| `GET /api/smokes` | Full history, newest first | To do (4) |
-| `DELETE /api/smokes/{id}` | Delete a smoke | To do (5) |
+| `GET /api/cigars` | List cigars with average rating and last date smoked | Done |
+| `GET /api/cigars/{id}` | One cigar with all of its smokes | Done |
+| `POST /api/smokes` | Log a smoke | Done |
+| `GET /api/smokes` | Full history, newest first | Done |
+| `DELETE /api/smokes/{id}` | Delete a smoke | Done |
 
-Errors look like `{"error": "name is required"}`. Unfinished endpoints return 501.
-
-### Building an endpoint
-
-Each one has a `TODO(n)` comment on its handler in `internal/api`, and a test that is skipped for now.
-
-1. Delete the `t.Skip` line in that endpoint's tests and watch them fail.
-2. Write a method on `Store` in `internal/store` that runs the SQL.
-3. Call it from the handler, following `createCigar`.
-4. Run `go test ./...` until it passes.
+Errors look like `{"error": "name is required"}`.
 
 ## Layout
 

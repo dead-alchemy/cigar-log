@@ -1,29 +1,81 @@
 package api
 
-import "net/http"
+import (
+	"errors"
+	"net/http"
+	"strings"
+	"time"
+
+	"github.com/dead-alchemy/cigar-log/internal/store"
+)
 
 // createSmoke handles POST /api/smokes.
-//
-// TODO(3): the body has cigarId, smokedOn, rating, notes, and wouldBuyAgain.
-// Respond 201 with the new store.Smoke, including the cigar's name and size.
-// 400 if smokedOn isn't a real YYYY-MM-DD date, rating isn't 1 to 5, or the
-// cigar doesn't exist.
 func (s *server) createSmoke(w http.ResponseWriter, r *http.Request) {
-	notImplemented(w, r)
+	var in struct {
+		CigarID       int64  `json:"cigarId"`
+		SmokedOn      string `json:"smokedOn"`
+		Rating        int    `json:"rating"`
+		Notes         string `json:"notes"`
+		WouldBuyAgain bool   `json:"wouldBuyAgain"`
+	}
+	if !readJSON(w, r, &in) {
+		return
+	}
+
+	in.Notes = strings.TrimSpace(in.Notes)
+	if _, err := time.Parse(time.DateOnly, in.SmokedOn); err != nil {
+		writeError(w, http.StatusBadRequest, "smokedOn must be a real date, as YYYY-MM-DD")
+		return
+	}
+	if in.Rating < 1 || in.Rating > 5 {
+		writeError(w, http.StatusBadRequest, "rating must be from 1 to 5")
+		return
+	}
+
+	smoke, err := s.store.CreateSmoke(r.Context(), store.Smoke{
+		CigarID:       in.CigarID,
+		SmokedOn:      in.SmokedOn,
+		Rating:        in.Rating,
+		Notes:         in.Notes,
+		WouldBuyAgain: in.WouldBuyAgain,
+	})
+	if errors.Is(err, store.ErrNotFound) {
+		// 400, not 404: the bad id is in the body, not the URL.
+		writeError(w, http.StatusBadRequest, "no such cigar")
+		return
+	}
+	if err != nil {
+		serverError(w, r, err)
+		return
+	}
+	writeJSON(w, http.StatusCreated, smoke)
 }
 
-// listSmokes handles GET /api/smokes.
-//
-// TODO(4): respond 200 with a []store.Smoke, newest first. When two share a
-// date, the one added last comes first. An empty list must be [], not null.
+// listSmokes handles GET /api/smokes. It responds with every smoke, newest
+// first.
 func (s *server) listSmokes(w http.ResponseWriter, r *http.Request) {
-	notImplemented(w, r)
+	smokes, err := s.store.ListSmokes(r.Context())
+	if err != nil {
+		serverError(w, r, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, smokes)
 }
 
-// deleteSmoke handles DELETE /api/smokes/{id}.
-//
-// TODO(5): respond 204 with no body. 400 if the id isn't a number, 404 if
-// there's no such smoke. The cigar stays.
+// deleteSmoke handles DELETE /api/smokes/{id}. The cigar stays.
 func (s *server) deleteSmoke(w http.ResponseWriter, r *http.Request) {
-	notImplemented(w, r)
+	id, ok := pathID(w, r)
+	if !ok {
+		return
+	}
+	err := s.store.DeleteSmoke(r.Context(), id)
+	if errors.Is(err, store.ErrNotFound) {
+		writeError(w, http.StatusNotFound, "no such smoke")
+		return
+	}
+	if err != nil {
+		serverError(w, r, err)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
 }

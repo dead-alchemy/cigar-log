@@ -9,6 +9,7 @@ import (
 	"io/fs"
 	"log/slog"
 	"net/http"
+	"strconv"
 
 	"github.com/dead-alchemy/cigar-log/internal/store"
 )
@@ -66,6 +67,17 @@ func readJSON(w http.ResponseWriter, r *http.Request, dst any) bool {
 	return true
 }
 
+// pathID reads the {id} in the URL. If it isn't a number, it writes a 400 and
+// returns false, and the handler should just return.
+func pathID(w http.ResponseWriter, r *http.Request) (int64, bool) {
+	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, "id must be a number")
+		return 0, false
+	}
+	return id, true
+}
+
 func writeJSON(w http.ResponseWriter, status int, v any) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
@@ -82,10 +94,4 @@ func writeError(w http.ResponseWriter, status int, message string) {
 func serverError(w http.ResponseWriter, r *http.Request, err error) {
 	slog.Error("request failed", "method", r.Method, "path", r.URL.Path, "err", err)
 	writeError(w, http.StatusInternalServerError, "something went wrong")
-}
-
-// notImplemented is the placeholder for endpoints still to be written. Delete
-// it once nothing uses it.
-func notImplemented(w http.ResponseWriter, r *http.Request) {
-	writeError(w, http.StatusNotImplemented, r.Method+" "+r.URL.Path+" isn't built yet")
 }

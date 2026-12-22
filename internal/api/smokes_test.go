@@ -9,8 +9,6 @@ import (
 )
 
 func TestCreateSmoke(t *testing.T) {
-	t.Skip("TODO(3): delete this line when you start on createSmoke")
-
 	app := newTestApp(t)
 	app.seed()
 	rec := app.do("POST", "/api/smokes",
@@ -28,8 +26,6 @@ func TestCreateSmoke(t *testing.T) {
 }
 
 func TestCreateSmokeErrors(t *testing.T) {
-	t.Skip("TODO(3): delete this line when you start on createSmoke")
-
 	tests := []struct {
 		name string
 		body string
@@ -51,8 +47,6 @@ func TestCreateSmokeErrors(t *testing.T) {
 }
 
 func TestListSmokes(t *testing.T) {
-	t.Skip("TODO(4): delete this line when you start on listSmokes")
-
 	app := newTestApp(t)
 	if got := strings.TrimSpace(app.do("GET", "/api/smokes", "", http.StatusOK).Body.String()); got != "[]" {
 		t.Errorf("empty list: got %s, want []", got)
@@ -72,8 +66,6 @@ func TestListSmokes(t *testing.T) {
 }
 
 func TestDeleteSmoke(t *testing.T) {
-	t.Skip("TODO(5): delete this line when you start on deleteSmoke")
-
 	app := newTestApp(t)
 	app.seed()
 	app.do("DELETE", "/api/smokes/1", "", http.StatusNoContent)

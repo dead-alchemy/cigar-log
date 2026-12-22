@@ -43,8 +43,6 @@ func TestCreateCigarErrors(t *testing.T) {
 }
 
 func TestListCigars(t *testing.T) {
-	t.Skip("TODO(1): delete this line when you start on listCigars")
-
 	app := newTestApp(t)
 	if got := strings.TrimSpace(app.do("GET", "/api/cigars", "", http.StatusOK).Body.String()); got != "[]" {
 		t.Errorf("empty list: got %s, want []", got)
@@ -65,8 +63,6 @@ func TestListCigars(t *testing.T) {
 }
 
 func TestGetCigar(t *testing.T) {
-	t.Skip("TODO(2): delete this line when you start on getCigar")
-
 	app := newTestApp(t)
 	app.seed()
 

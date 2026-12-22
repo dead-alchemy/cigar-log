@@ -42,16 +42,33 @@ func (s *server) createCigar(w http.ResponseWriter, r *http.Request) {
 
 // listCigars handles GET /api/cigars.
 //
-// TODO(1): respond 200 with a []store.CigarSummary, sorted by name then size.
-// Include cigars with no smokes. An empty list must be [] in JSON, not null.
+// It responds with every cigar, including those with no smokes, sorted by name
+// then size.
 func (s *server) listCigars(w http.ResponseWriter, r *http.Request) {
-	notImplemented(w, r)
+	cigars, err := s.store.ListCigars(r.Context())
+	if err != nil {
+		serverError(w, r, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, cigars)
 }
 
 // getCigar handles GET /api/cigars/{id}.
 //
-// TODO(2): respond 200 with a store.CigarDetail, its smokes newest first.
-// 400 if the id isn't a number, 404 if there's no such cigar.
+// It responds with the cigar and all of its smokes, newest first.
 func (s *server) getCigar(w http.ResponseWriter, r *http.Request) {
-	notImplemented(w, r)
+	id, ok := pathID(w, r)
+	if !ok {
+		return
+	}
+	cigar, err := s.store.GetCigar(r.Context(), id)
+	if errors.Is(err, store.ErrNotFound) {
+		writeError(w, http.StatusNotFound, "no such cigar")
+		return
+	}
+	if err != nil {
+		serverError(w, r, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, cigar)
 }

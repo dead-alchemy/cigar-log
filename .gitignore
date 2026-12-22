@@ -1,0 +1,18 @@
+# Go
+/cigar-log
+*.test
+coverage.out
+
+# Front end. dist/.gitkeep stays so the Go code compiles before the first build.
+node_modules/
+/web/dist/*
+!/web/dist/.gitkeep
+
+# Data
+*.db
+*.db-shm
+*.db-wal
+
+# Local
+.env
+.DS_Store
